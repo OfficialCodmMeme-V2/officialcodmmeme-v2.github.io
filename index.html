@@ -1,1063 +1,993 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Codm Official-V2 (Fan-Made Hub)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="icon" type="image/png" href="logo.png">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-primary: #0b0e14;
-      --bg-card: #141923;
-      --bg-card-hover: #1b2230;
-      --bg-panel: #0f131b;
-      --accent: #ff9800;
-      --accent-glow: rgba(255, 152, 0, 0.35);
-      --accent-dim: rgba(255, 152, 0, 0.14);
-      --text-main: #f0f4f8;
-      --text-muted: #8b9bb4;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(255, 152, 0, 0.45);
-      --status-green: #00e676;
-      --discord-blurple: #5865f2;
-      --youtube-red: #ff1744;
-      --roblox-cyan: #00b0ff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-primary);
-      color: var(--text-main);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background-image:
-        radial-gradient(circle at 15% 20%, rgba(255, 152, 0, 0.07) 0%, transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(0, 176, 255, 0.05) 0%, transparent 45%),
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      overflow-x: hidden;
-    }
-
-    /* Tactical Chamfer Utilities */
-    .chamfer-lg {
-      clip-path: polygon(
-        18px 0%,
-        100% 0%,
-        100% calc(100% - 18px),
-        calc(100% - 18px) 100%,
-        0% 100%,
-        0% 18px
-      );
-    }
-
-    .chamfer-md {
-      clip-path: polygon(
-        12px 0%,
-        100% 0%,
-        100% calc(100% - 12px),
-        calc(100% - 12px) 100%,
-        0% 100%,
-        0% 12px
-      );
-    }
-
-    .chamfer-sm {
-      clip-path: polygon(
-        8px 0%,
-        100% 0%,
-        100% calc(100% - 8px),
-        calc(100% - 8px) 100%,
-        0% 100%,
-        0% 8px
-      );
-    }
-
-    /* Top Tactical HUD Bar */
-    .hud-bar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(11, 14, 20, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-accent);
-      padding: 0.65rem 1.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.85rem;
-      letter-spacing: 0.06em;
-    }
-
-    .hud-left,
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .hud-badge-fan {
-      background: var(--accent);
-      color: #0b0e14;
-      font-weight: 700;
-      padding: 0.25rem 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
-    }
-
-    .hud-tag {
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .hud-tag span.val {
-      color: var(--text-main);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      background-color: var(--status-green);
-      border-radius: 50%;
-      box-shadow: 0 0 8px var(--status-green);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
-    .hud-telemetry {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .telemetry-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      padding: 0.2rem 0.6rem;
-      color: var(--accent);
-      font-size: 0.78rem;
-    }
-
-    .telemetry-chip.online {
-      color: var(--status-green);
-      border-color: rgba(0, 230, 118, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    /* Main Container */
-    .container {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 1.75rem 1.25rem 3rem;
-      flex: 1;
-    }
-
-    /* Hero Banner */
-    .hero-wrapper {
-      background: linear-gradient(135deg, var(--border-accent), rgba(255, 255, 255, 0.05));
-      padding: 1px;
-      margin-bottom: 1.75rem;
-    }
-
-    .hero-banner {
-      background: linear-gradient(125deg, #161d29 0%, #0e131c 65%, #1a150e 100%);
-      padding: 2.5rem 2.25rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-banner::before {
-      content: "SECTOR // V2-LOBBY";
-      position: absolute;
-      top: 1rem;
-      right: 1.5rem;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.75rem;
-      color: rgba(255, 152, 0, 0.35);
-      letter-spacing: 0.15em;
-    }
-
-    .hero-banner::after {
-      content: "";
-      position: absolute;
-      right: -40px;
-      bottom: -40px;
-      width: 240px;
-      height: 240px;
-      border: 2px solid rgba(255, 152, 0, 0.08);
-      transform: rotate(45deg);
-      pointer-events: none;
-    }
-
-    .unofficial-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--accent-dim);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      padding: 0.35rem 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .hero-title {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: clamp(1.95rem, 4.5vw, 3.1rem);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      line-height: 1.12;
-      margin-bottom: 0.75rem;
-    }
-
-    .hero-title span {
-      color: var(--accent);
-      text-shadow: 0 0 22px var(--accent-glow);
-    }
-
-    .hero-subtitle {
-      color: var(--text-muted);
-      max-width: 680px;
-      font-size: 1.02rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero-subtitle strong {
-      color: var(--text-main);
-    }
-
-    .hero-meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.25rem;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 1rem;
-    }
-
-    .hero-meta-strip div span {
-      color: var(--accent);
-    }
-
-    /* Tactical Tab Navigation */
-    .tab-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      margin-bottom: 1.75rem;
-      border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 1rem;
-    }
-
-    .tab-btn {
-      background: var(--bg-card);
-      color: var(--text-muted);
-      border: 1px solid var(--border-subtle);
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.75rem 1.5rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-    }
-
-    .tab-btn:hover {
-      background: var(--bg-card-hover);
-      color: var(--text-main);
-      border-color: var(--border-accent);
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0b0e14;
-      border-color: var(--accent);
-      box-shadow: 0 0 18px var(--accent-glow);
-    }
-
-    .tab-panel {
-      display: none;
-      animation: fadeSlide 0.25s ease-out;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @keyframes fadeSlide {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Section Headers */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-      gap: 0.75rem;
-    }
-
-    .section-title {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .section-title::before {
-      content: "";
-      display: inline-block;
-      width: 5px;
-      height: 20px;
-      background: var(--accent);
-    }
-
-    .section-code {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    /* Home Grid Layout */
-    .home-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 1.75rem;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .home-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Official Links Grid */
-    .links-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-    }
-
-    @media (max-width: 560px) {
-      .links-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .link-card-border {
-      background: var(--border-subtle);
-      padding: 1px;
-      transition: background 0.25s ease, transform 0.2s ease;
-    }
-
-    .link-card-border:hover {
-      background: var(--accent);
-      transform: translateY(-3px);
-    }
-
-    .link-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: var(--bg-card);
-      padding: 1.35rem;
-      text-decoration: none;
-      color: var(--text-main);
-      height: 100%;
-      position: relative;
-      transition: background 0.2s ease;
-    }
-
-    .link-card:hover {
-      background: var(--bg-card-hover);
-    }
-
-    .link-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.9rem;
-    }
-
-    .link-icon-box {
-      width: 44px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .link-card.yt .link-icon-box { color: var(--youtube-red); border-color: rgba(255, 23, 68, 0.35); }
-    .link-card.dc .link-icon-box { color: var(--discord-blurple); border-color: rgba(88, 101, 242, 0.35); }
-    .link-card.cinema .link-icon-box { color: var(--accent); border-color: var(--border-accent); }
-    .link-card.rblx .link-icon-box { color: var(--roblox-cyan); border-color: rgba(0, 176, 255, 0.35); }
-
-    .link-arrow {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.85rem;
-      color: var(--accent);
-      opacity: 0.75;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-
-    .link-card:hover .link-arrow {
-      transform: translate(3px, -3px);
-      opacity: 1;
-    }
-
-    .link-label {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.3rem;
-    }
-
-    .link-desc {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      margin-bottom: 0.9rem;
-    }
-
-    .link-action {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    /* Live Discord Status Card */
-    .discord-card-border {
-      background: linear-gradient(160deg, rgba(88, 101, 242, 0.5), rgba(255, 152, 0, 0.35));
-      padding: 1px;
-    }
-
-    .discord-card {
-      background: var(--bg-card);
-      padding: 1.4rem;
-    }
-
-    .discord-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .discord-server-info {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .discord-avatar {
-      width: 46px;
-      height: 46px;
-      background: var(--discord-blurple);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    .discord-name {
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 1.1rem;
-      text-transform: uppercase;
-    }
-
-    .discord-sub {
-      font-size: 0.8rem;
-      color: var(--status-green);
-      font-family: 'Share Tech Mono', monospace;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .btn-discord-join {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      width: 100%;
-      background: var(--discord-blurple);
-      color: #ffffff;
-      text-decoration: none;
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 700;
-      font-size: 0.98rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.85rem 1.25rem;
-      margin-bottom: 1rem;
-      transition: filter 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn-discord-join:hover {
-      filter: brightness(1.12);
-      transform: translateY(-1px);
-    }
-
-    .discord-widget-frame {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      padding: 0.65rem;
-    }
-
-    .discord-widget-frame iframe {
-      width: 100%;
-      height: 290px;
-      border: none;
-      display: block;
-      background: #11151f;
-    }
-
-    .widget-hint {
-      margin-top: 0.55rem;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    /* Q&A and Updates Cards */
-    .stack-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .tactical-card {
-      background: var(--bg-card);
-      border-left: 3px solid var(--accent);
-      padding: 1.35rem 1.5rem;
-      border-top: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .qa-question {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.12rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 0.45rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.6rem;
-    }
-
-    .qa-tag {
-      background: var(--accent-dim);
-      color: var(--accent);
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.75rem;
-      padding: 0.15rem 0.5rem;
-      flex-shrink: 0;
-      margin-top: 0.15rem;
-    }
-
-    .qa-answer {
-      color: var(--text-muted);
-      font-size: 0.94rem;
-      padding-left: 2.35rem;
-    }
-
-    .update-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--accent);
-      margin-bottom: 0.45rem;
-    }
-
-    .update-badge {
-      background: var(--accent);
-      color: #0b0e14;
-      font-weight: 700;
-      padding: 0.1rem 0.5rem;
-    }
-
-    .update-title {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 1.18rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 0.4rem;
-    }
-
-    .update-body {
-      color: var(--text-muted);
-      font-size: 0.93rem;
-    }
-
-    /* Footer */
-    footer {
-      background: #080a0f;
-      border-top: 1px solid var(--border-subtle);
-      padding: 1.75rem 1.25rem;
-      margin-top: auto;
-    }
-
-    .footer-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      text-align: center;
-    }
-
-    .footer-disclaimer {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
-    .footer-sub {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.75rem;
-      color: rgba(139, 155, 180, 0.65);
-      letter-spacing: 0.06em;
-    }
-
-    @media (max-width: 640px) {
-      .hud-bar {
-        padding: 0.6rem 1rem;
-      }
-      .hero-banner {
-        padding: 1.75rem 1.25rem;
-      }
-      .tab-btn {
-        flex: 1 1 auto;
-        justify-content: center;
-        padding: 0.65rem 1rem;
-        font-size: 0.85rem;
-      }
-      .qa-answer {
-        padding-left: 0;
-        margin-top: 0.35rem;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>CodmCinema Backup SITE</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <base href="./" />
+    <style>
+        /* Pure CSS hardware transition: automatically hides the splash screen after 3 seconds */
+        @keyframes fadeOutSplash {
+            0% { opacity: 1; visibility: visible; }
+            90% { opacity: 1; visibility: visible; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        #splashScreen {
+            animation: fadeOutSplash 3.5s forwards;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translate(-50%, -12px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+    </style>
+        <!-- Firebase App (Core) SDK -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <!-- Firebase Firestore SDK -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+        <!-- Firebase Storage SDK -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+        <!-- Firebase Auth Script -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+        <script>
+            const firebaseConfig = {
+                apiKey: "AIzaSyDpO84tw7mHsMJlsXa-TqiBo7dfXAjGSiU",
+                authDomain: "codm-cinema-app-beta.firebaseapp.com",
+                projectId: "codm-cinema-app-beta",
+                storageBucket: "codm-cinema-app-beta.firebasestorage.app",
+                messagingSenderId: "126902191131",
+                appId: "1:126902191131:web:7984bc1c2d98172cb0a4be",
+            };
+      
+            if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+            }
+            // Offline cache so offline mode can still show data. Must run before any other Firestore call.
+            try { firebase.firestore().enablePersistence({ synchronizeTabs: true }).catch(function (e) { console.warn('Offline cache unavailable:', e.code); }); } catch (e) {}
+        </script>
+
+        <!-- Global WebRTC Configuration (TURN credentials fetched from Worker.js kind:'turn') -->
+        <script>
+            window.CODM_RTC_CONFIG = {
+                iceServers: [
+                    { urls: 'stun:stun.relay.metered.ca:80' },
+                    { urls: 'stun:stun.l.google.com:19302' }
+                ],
+                iceCandidatePoolSize: 4
+            };
+        </script>
 </head>
 <body>
-
-  <!-- Top Tactical HUD Bar -->
-  <header class="hud-bar">
-    <div class="hud-left">
-      <span class="hud-badge-fan">FAN-MADE PROJECT</span>
-      <div class="hud-tag">
-        <span>LOCAL TIME:</span>
-        <span class="val" id="hud-clock">--:--:--</span>
-      </div>
-    </div>
-    <div class="hud-right">
-      <div class="hud-telemetry">
-        <span class="telemetry-chip">60 FPS</span>
-        <span class="telemetry-chip online">
-          <span class="status-dot"></span>
-          ONLINE
-        </span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Lobby Content -->
-  <main class="container">
-
-    <!-- 1. Hero Banner -->
-    <div class="hero-wrapper chamfer-lg">
-      <section class="hero-banner chamfer-lg">
-        <div class="unofficial-badge chamfer-sm">
-          <span>&#9670;</span> Unofficial Fan-Made Community Hub
-        </div>
-        <h1 class="hero-title">
-          Codm Official-V2 <span>(Fan-Made Hub)</span>
-        </h1>
-        <p class="hero-subtitle">
-          Welcome to the central tactical lobby for the <strong>@OfficialCodmMeme-V2</strong> community! Jump into our Discord squad, catch the latest CODM memes &amp; edits on YouTube, watch community features on CodmCinema, and connect on Roblox.
-        </p>
-        <div class="hero-meta-strip">
-          <div>CREATOR: <span>@OfficialCodmMeme-V2</span></div>
-          <div>STATUS: <span>COMMUNITY LOBBY OPEN</span></div>
-          <div>BUILD: <span>V2.0 HUB</span></div>
-        </div>
-      </section>
+    <div id="globalUpdateBanner" role="status" aria-live="polite" style="display:none; position:fixed; top:0; left:0; width:100%; box-sizing:border-box; background:#ff4655; color:white; padding:12px; font-family:sans-serif; font-size:14px; font-weight:bold; text-align:center; justify-content:center; align-items:center; gap:14px; box-shadow:0 4px 15px rgba(255,70,85,0.4); z-index:10000; animation:slideDown 0.3s ease-out;">
+        <span>🚀 NEW UPDATE AVAILABLE: v<span id="updateVersionNumber">2.1.0</span>!</span>
+        <span id="updateDescriptionText" style="font-size:12px; font-weight:normal; opacity:0.9;">Fixed back camera access and live status feeds.</span>
+        <button id="downloadUpdateBtn" type="button" style="background:white; color:#ff4655; border:none; padding:6px 14px; border-radius:4px; font-weight:bold; cursor:pointer; font-size:12px; transition:0.2s;">Download the APK</button>
     </div>
 
-    <!-- 4. JavaScript Tab Switcher -->
-    <nav class="tab-nav" role="tablist" aria-label="Hub Sections">
-      <button class="tab-btn active chamfer-sm" role="tab" aria-selected="true" data-tab="home">
-        &#9654; Home
-      </button>
-      <button class="tab-btn chamfer-sm" role="tab" aria-selected="false" data-tab="qa">
-        &#9733; Community Q&amp;A
-      </button>
-      <button class="tab-btn chamfer-sm" role="tab" aria-selected="false" data-tab="updates">
-        &#9889; Latest Updates
-      </button>
-    </nav>
+    <div id="root"></div>
 
-    <!-- TAB 1: HOME (Official Links Grid + Live Discord Status Card) -->
-    <div id="tab-home" class="tab-panel active" role="tabpanel">
-      <div class="home-grid">
+    <!-- Splash Screen Overlay -->
+    <div id="splashScreen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0f172a; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:9999; color:#f8fafc;">
+        <div style="width:40px; height:40px; border:4px solid rgba(255,255,255,0.1); border-top:4px solid #ff4655; border-radius:50%; animation:spin 1s linear infinite; margin-bottom:15px;"></div>
+        <h3>CodmCinema is loading...</h3>
+    </div>
 
-        <!-- 2. Official Links Grid -->
-        <div>
-          <div class="section-header">
-            <h2 class="section-title">Official Community Links</h2>
-            <span class="section-code">[4 CHANNELS ACTIVE]</span>
-          </div>
+    <!-- Welcome Toast Notification -->
+    <div id="welcome-toast" style="display:none; position:absolute; top:20px; left:50%; transform:translateX(-50%); background:#ff4655; color:#fff; padding:12px 20px; border-radius:8px; z-index:10000; font-size:13px; font-weight:bold;">
+        <span id="welcome-text"></span>
+    </div>
 
-          <div class="links-grid">
-            <!-- YouTube Channel -->
-            <div class="link-card-border chamfer-md">
-              <a href="https://www.youtube.com/@OfficialCodmMeme-V2" target="_blank" rel="noopener noreferrer" class="link-card yt chamfer-md">
-                <div>
-                  <div class="link-card-top">
-                    <div class="link-icon-box chamfer-sm" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                      </svg>
-                    </div>
-                    <span class="link-arrow">&#8599;</span>
-                  </div>
-                  <h3 class="link-label">YouTube Channel</h3>
-                  <p class="link-desc">Watch CODM memes, gameplay clips, and community montages on @OfficialCodmMeme-V2.</p>
-                </div>
-                <span class="link-action">Deploy to YouTube &rarr;</span>
-              </a>
+    <div id="callCanceledToast" role="status" aria-live="polite" style="display:none; position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#1a1c20; border-left:4px solid #ff4655; color:white; padding:14px 24px; border-radius:4px; font-family:sans-serif; font-size:14px; font-weight:bold; align-items:center; gap:10px; box-shadow:0 4px 15px rgba(0,0,0,0.5); z-index:100020;">
+        <span aria-hidden="true" style="color:#ff4655; font-size:16px;">⚠️</span>
+        <span id="callCanceledMessage">Call canceled by caller</span>
+    </div>
+
+    <!-- Main Mobile App Shell Container -->
+    <div class="app-container">
+
+        <!-- Banner Image at the Top -->
+        <img src="images/banner.png" alt="CodmCinema Banner" class="app-banner" loading="lazy" onerror="this.style.display='none'">
+
+        <!-- Guest View (Login / Signup Screen) -->
+        <div id="guestView" class="view-content" style="display:block;">
+            <div class="alert-ticker">
+                <div class="ticker-content" data-i18n="welcomeTicker">Welcome to CodmCinema! Enjoy streaming your favorite content.</div>
             </div>
-
-            <!-- Discord Server -->
-            <div class="link-card-border chamfer-md">
-              <a href="https://discord.com/invite/eHgCYHRZ8g" target="_blank" rel="noopener noreferrer" class="link-card dc chamfer-md">
-                <div>
-                  <div class="link-card-top">
-                    <div class="link-icon-box chamfer-sm" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-                      </svg>
-                    </div>
-                    <span class="link-arrow">&#8599;</span>
-                  </div>
-                  <h3 class="link-label">Discord Server</h3>
-                  <p class="link-desc">Team up for ranked lobbies, share memes, and chat directly with the V2 community.</p>
-                </div>
-                <span class="link-action">Enter Comms &rarr;</span>
-              </a>
+            <h2 data-i18n="welcomeTitle">Welcome to CodmCinema</h2>
+            <p data-i18n="signInIntro" style="color:#94a3b8; font-size:14px; margin-bottom:20px;">Sign in to explore exclusive content and streams.</p>
+            <div id="loginForm">
+                <input type="text" id="usernameInput" data-i18n-placeholder="enterUsername" placeholder="Enter your username" required>
+                <button type="button" id="loginBtn" data-i18n="login">Log In / Sign Up</button>
             </div>
-
-            <!-- CodmCinema Web App -->
-            <div class="link-card-border chamfer-md">
-              <a href="https://officialcodmcinema.nekoweb.org/" target="_blank" rel="noopener noreferrer" class="link-card cinema chamfer-md">
-                <div>
-                  <div class="link-card-top">
-                    <div class="link-icon-box chamfer-sm" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
-                        <line x1="7" y1="2" x2="7" y2="22"></line>
-                        <line x1="17" y1="2" x2="17" y2="22"></line>
-                        <line x1="2" y1="12" x2="22" y2="12"></line>
-                        <line x1="2" y1="7" x2="7" y2="7"></line>
-                        <line x1="2" y1="17" x2="7" y2="17"></line>
-                        <line x1="17" y1="17" x2="22" y2="17"></line>
-                        <line x1="17" y1="7" x2="22" y2="7"></line>
-                      </svg>
-                    </div>
-                    <span class="link-arrow">&#8599;</span>
-                  </div>
-                  <h3 class="link-label">CodmCinema Web App</h3>
-                  <p class="link-desc">Stream fan-made CODM cinema edits, short films, and curated community showcases.</p>
-                </div>
-                <span class="link-action">Launch Cinema &rarr;</span>
-              </a>
-            </div>
-
-            <!-- Roblox Profile -->
-            <div class="link-card-border chamfer-md">
-              <a href="https://www.roblox.com/users/10662937062/profile" target="_blank" rel="noopener noreferrer" class="link-card rblx chamfer-md">
-                <div>
-                  <div class="link-card-top">
-                    <div class="link-icon-box chamfer-sm" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 15.354l-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.289z"/>
-                      </svg>
-                    </div>
-                    <span class="link-arrow">&#8599;</span>
-                  </div>
-                  <h3 class="link-label">Roblox Profile</h3>
-                  <p class="link-desc">Follow our official Roblox profile and join community game nights and custom servers.</p>
-                </div>
-                <span class="link-action">View Profile &rarr;</span>
-              </a>
-            </div>
-          </div>
         </div>
 
-        <!-- 3. Live Discord Status Card -->
-        <div>
-          <div class="section-header">
-            <h2 class="section-title">Live Squad Comms</h2>
-            <span class="section-code">[DISCORD]</span>
-          </div>
+        <!-- OTP Verification View -->
+        <div id="otpView" class="view-content" style="display:none;">
+            <h2 data-i18n="verificationCode">Verification Code</h2>
+            <p data-i18n="verificationIntro" style="color:#94a3b8; font-size:14px; margin-bottom:20px;">Enter the code sent to your mobile phone via SMS.</p>
+            
+            <!-- reCAPTCHA Widget Container Required by Firebase Auth -->
+            <div id="recaptcha-container" style="margin-bottom: 15px;"></div>
 
-          <div class="discord-card-border chamfer-md">
-            <div class="discord-card chamfer-md">
-              <div class="discord-header">
-                <div class="discord-server-info">
-                  <div class="discord-avatar chamfer-sm">V2</div>
-                  <div>
-                    <div class="discord-name">Codm Official-V2</div>
-                    <div class="discord-sub">
-                      <span class="status-dot"></span>
-                      SQUAD SERVER ACTIVE
-                    </div>
-                  </div>
+            <div id="otpForm">
+                <input type="text" id="otpInput" data-i18n-placeholder="enterCode" placeholder="Enter 6-digit code" required>
+                <button type="button" id="verifyBtn" data-i18n="verifyCode">Verify Code</button>
+            </div>
+        </div>
+
+        <!-- Main App View -->
+        <div id="appView" class="view-content" style="display:none; padding-bottom: 70px;">
+            <h3 style="margin-top:0;"><span data-i18n="hello">Hello,</span> <span id="usernameDisplay"></span>!</h3>
+            
+            <!-- Home Section -->
+            <div id="homeSection" class="app-section" style="display:block;">
+                <div class="alert-ticker">
+                    <div class="ticker-content" data-i18n="homeTicker">Check out the latest featured clips and community highlights!</div>
                 </div>
-              </div>
+                <h4 data-i18n="homeFeed" style="color:#f8fafc; margin-bottom:8px;">Home Feed</h4>
+                <p id="dailyShoutoutText" style="color:#94a3b8; font-size:14px; margin-bottom: 20px;"></p>
+                
+                <!-- Latest Changelog Display Card -->
+                <div style="background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 20px;">
+                    <h5 data-i18n="latestChangelog" style="color: #ff4655; margin: 0 0 8px 0; font-size: 14px;">📢 Latest App Changelog</h5>
+                    <p id="homeChangelogDisplay" data-i18n="noChangelog" style="color: #cbd5e1; font-size: 13px; margin: 0; line-height: 1.4; white-space: pre-wrap;">No changelog posted yet. Stay tuned!</p>
+                </div>
 
-              <a href="https://discord.com/invite/eHgCYHRZ8g" target="_blank" rel="noopener noreferrer" class="btn-discord-join chamfer-sm">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
-                </svg>
-                Join Discord
-              </a>
+                <!-- CCTV Camera Card with Live Ping & Log Container -->
+                <!-- v2.0.0: Quick-Stats Command Strip -->
+                <div id="v2DashboardStrip" class="v2-dash-strip">
+                    <button type="button" class="v2-dash-tile" data-jump="dailyStreakCard">
+                        <span class="v2-dash-num" id="v2DashStreak">0d</span>
+                        <span class="v2-dash-lbl">Streak</span>
+                    </button>
+                    <button type="button" class="v2-dash-tile" data-jump="s11ChecklistCard">
+                        <span class="v2-dash-num" id="v2DashRewards">0/7</span>
+                        <span class="v2-dash-lbl">S11 Rewards</span>
+                    </button>
+                    <button type="button" class="v2-dash-tile" data-jump="s11DrawWishlistCard">
+                        <span class="v2-dash-num" id="v2DashWish">0</span>
+                        <span class="v2-dash-lbl">Saved Draws</span>
+                    </button>
+                    <button type="button" class="v2-dash-tile" data-jump-tab="gunsmithSection">
+                        <span class="v2-dash-num" id="v2DashBuilds">7+</span>
+                        <span class="v2-dash-lbl">Gunsmith</span>
+                    </button>
+                </div>
 
-              <div class="discord-widget-frame chamfer-sm">
-                <!-- =====================================================================
-                     DISCORD SERVER WIDGET PLACEHOLDER:
-                     1. Open your Discord Server Settings -> Engagement / Widget -> Enable Server Widget.
-                     2. Copy your numeric Server ID (e.g., 123456789012345678).
-                     3. Replace the src below with:
-                        https://discord.com/widget?id=YOUR_NUMERIC_SERVER_ID_HERE&theme=dark
-                     ===================================================================== -->
-                <iframe
-                  src="https://discord.com/widget?id=1461292086190932141&theme=dark"
-                  title="Codm Official-V2 Discord Server Widget"
-                  allowtransparency="true"
-                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts">
+                <!-- Season 11 Winter Wasteland Live Event Calendar Banner -->
+                <div id="season11Banner" class="s11-banner">
+                    <div class="s11-top">
+                        <span class="s11-badge">❄️ SEASON 11 · LIVE CALENDAR</span>
+                        <span id="s11Countdown" class="s11-timer">Loading...</span>
+                    </div>
+                    <div id="s11EventTitle" class="s11-event-title">Next Drop: Wasteland 141 Ch. 2 &amp; Mythic Free Trial</div>
+                    <p id="s11EventDesc" class="s11-desc">Opens Dec 17 · Nowhere to Hide, Safeguard &amp; 10v10 Shipment end Dec 16.</p>
+                    <div class="s11-actions">
+                        <button type="button" id="s11GunsmithBtn" class="s11-cta">🔫 S11 Meta &amp; Secret Cache</button>
+                        <button type="button" id="s11LfgBtn" class="s11-cta s11-cta-alt">👥 Squad / Room LFG</button>
+                    </div>
+                </div>
+
+                <!-- v1.8.0: Mythic Free Trial Tracker Card -->
+                <div id="mythicTrialCard" class="mythic-trial-card">
+                    <div class="mythic-trial-head">
+                        <span class="mythic-trial-badge">✨ MYTHIC FREE TRIAL · PHASE 1</span>
+                        <button type="button" id="mythicRefreshBtn" class="mythic-refresh-btn">🔄 Log Refresh Token</button>
+                    </div>
+                    <p class="mythic-trial-desc">Test 14 Mythic &amp; Legendary blueprints free (Dec 17 – Jan 13). Track your rolled gun and share your pick!</p>
+                    <div class="mythic-trial-form">
+                        <input type="text" id="mythicRollInput" maxlength="50" placeholder="Weapon you rolled (e.g. Mythic Kilo 141, Krig 6...)" autocomplete="off">
+                        <select id="mythicRatingSelect" aria-label="Trial weapon rating">
+                            <option value="🔥 Must Try">🔥 Must Try</option>
+                            <option value="👍 Solid">👍 Solid</option>
+                            <option value="🔄 Reroll">🔄 Reroll</option>
+                        </select>
+                        <button type="button" id="mythicSaveRollBtn" class="mythic-save-btn">Save Roll</button>
+                    </div>
+                    <div id="mythicMyRoll" class="mythic-my-roll"></div>
+                    <button type="button" id="mythicShareRollBtn" class="mythic-share-btn" style="display:none;">💬 Share Roll to Global Chat</button>
+                    <div id="mythicCommunityRolls" class="mythic-community-rolls"></div>
+                </div>
+
+                <!-- v1.9.0: S11 Free Rewards Checklist -->
+                <div id="s11ChecklistCard" class="s11-check-card">
+                    <div class="s11-check-head">
+                        <span class="s11-check-badge">✅ S11 FREE REWARDS CHECKLIST</span>
+                        <span id="s11ChecklistCount" class="s11-check-count">0 / 7</span>
+                    </div>
+                    <div class="s11-progress-track">
+                        <div id="s11ProgressBar" class="s11-progress-fill" style="width:0%;"></div>
+                    </div>
+                    <div id="s11ChecklistItems" class="s11-check-list"></div>
+                </div>
+
+                <!-- v1.9.0: Holiday Draw & 12 Days of Deals Wishlist -->
+                <div id="s11DrawWishlistCard" class="s11-wish-card">
+                    <div class="s11-wish-head">
+                        <span class="s11-wish-badge">🎁 HOLIDAY DRAWS &amp; 12 DAYS OF DEALS</span>
+                        <span id="s11WishCount" class="s11-wish-count">0 saved</span>
+                    </div>
+                    <div class="s11-deals-row"><span id="deals12Countdown" class="s11-deals-timer">12 Days of Deals: Loading...</span></div>
+                    <p class="s11-wish-desc">Bookmark the drops you're saving CP for. Hold bundles for the Dec 22 – Jan 2 sale!</p>
+                    <div id="s11WishList" class="s11-wish-list"></div>
+                    <div id="cpBudgetBox" class="cp-budget-box">
+                        <div class="cp-budget-title">💰 12 Days of Deals CP Budget Planner</div>
+                        <div class="cp-budget-grid">
+                            <label class="cp-field">
+                                <span>Your CP</span>
+                                <input type="number" id="cpBalanceInput" min="0" step="50" placeholder="0">
+                            </label>
+                            <label class="cp-field">
+                                <span>Est. CP / Saved Item</span>
+                                <input type="number" id="cpPerItemInput" min="0" step="50" placeholder="800">
+                            </label>
+                        </div>
+                        <div id="cpBudgetSummary" class="cp-budget-summary">Planned: 0 CP · Remaining: 0 CP</div>
+                    </div>
+                </div>
+
+                <!-- Daily Check-In Streak Card -->
+                <div id="dailyStreakCard" class="streak-card" style="display:none;"></div>
+
+                <!-- Navigation Bar: Admin Tab Hidden By Default -->
+                <button type="button" id="adminNavTab" onclick="switchTab('adminSection')" style="display: none; background: #ef4444; color: #fff; margin-bottom: 12px;">
+                    Admin
+                </button>
+
+                <!-- CCTV Camera Card (Admin Only) -->
+                <div id="homeCctvCard" class="camera-card" style="position: relative; width: 100%; max-width: 600px; display: none; flex-direction: column; gap: 8px; margin-bottom: 20px;">
+                  <h3 style="color: #f8fafc; font-size: 16px; margin: 0 0 4px 0;">Local Network CCTV Monitor</h3>
+                  
+                  <iframe 
+                id="cctvIframe"
+                src="http://192.168.1.78:1984/stream.html?src=cctv_living_room"
+                width="100%" 
+                height="350px" 
+                style="border: none; border-radius: 12px; background-color: #000;" 
+                allow="autoplay; fullscreen"
+                allowfullscreen>
                 </iframe>
-                <p class="widget-hint">
-                  &#9432; Widget preview ready — paste your numeric Discord Server ID into the iframe <code>src</code> in <code>index.html</code> to display live online members.
-                </p>
-              </div>
-            </div>
-          </div>
+
+                  <!-- Live Ping Badge -->
+                  <div id="cctvPingBadge" style="position: absolute; top: 45px; right: 15px; background: rgba(0,0,0,0.7); color: #22c55e; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-family: monospace; font-weight: bold; z-index: 5; display: flex; align-items: center; gap: 5px;">
+                    <span id="pingDot" style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%;"></span>
+                    <span id="pingText">Checking...</span>
+                  </div>
+                  
+                  <!-- Offline Popup Overlay -->
+                  <div id="cctvOfflinePopup" style="display: none;">
+                    <span style="font-size: 32px; margin-bottom: 8px;">⚠️</span>
+                    <h4 id="popupTitle" style="margin: 0 0 5px 0; color: #ff4655;">CCTV Stream Offline</h4>
+                    <p id="popupDesc" style="font-size: 13px; color: #94a3b8; margin: 0 0 15px 0; text-align: center; padding: 0 20px;">Unable to connect to the live camera feed. Please check your network connection.</p>
+                    <button type="button" onclick="checkCctvPing()" style="background: #ff4655; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">Retry Connection</button>
+                  </div>
+
+                  <!-- Mini Ping History Log Box Below CCTV -->
+                  <div style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; color: #94a3b8;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: #f8fafc; font-weight: bold;">
+                      <span>📊 Ping History Log</span>
+                      <span id="avgPingText" style="font-size: 11px; color: #38bdf8;">Avg: -- ms</span>
+                    </div>
+                    <div id="pingLogContainer" style="display: flex; flex-direction: column; gap: 3px; max-height: 80px; overflow-y: auto;">
+                      <span style="color: #64748b;">Initializing network monitoring...</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Global Video Feed Section -->
+<h3 id="globalFeedHeading" style="color: #f8fafc; margin: 20px 0 10px 0; font-size: 16px;">Global Video Feed</h3>
+<div id="feedSourceTabs" class="feed-source-tabs">
+    <button type="button" class="feed-source-btn active" data-source="global">🌍 Global</button>
+    <button type="button" class="feed-source-btn" data-source="following">⭐ Following</button>
+</div>
+<div id="feedFilterBar" class="feed-filter-bar">
+    <input type="text" id="feedSearchInput" placeholder="Search clips, creators, or captions..." autocomplete="off">
+    <div id="feedTagChips" class="feed-tag-chips">
+        <button type="button" class="feed-tag-btn active" data-tag="all">All</button>
+        <button type="button" class="feed-tag-btn" data-tag="Clutch">Clutch</button>
+        <button type="button" class="feed-tag-btn" data-tag="Skill shot">Skill shot</button>
+        <button type="button" class="feed-tag-btn" data-tag="Funny">Funny</button>
+        <button type="button" class="feed-tag-btn" data-tag="Loadout">Loadout</button>
+    </div>
+</div>
+<div id="globalVideoFeed" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 15px;">
+    <!-- Posts will dynamically load here -->
+</div>
+<div id="videoFeed" style="margin-bottom: 30px;"></div>
+
+<!-- Full-Width Video Upload Section -->
+<div class="upload-container" style="background: #1e293b; padding: 15px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 20px; width: 100%; box-sizing: border-box;">
+    <h4 style="margin: 0 0 12px 0; color: #f8fafc; font-size: 16px;">Share a Video Clip</h4>
+    
+    <!-- Option A: Paste Video / YouTube Link -->
+    <div style="margin-bottom: 12px;">
+        <input type="text" id="videoUrlInput" placeholder="Paste Video URL (MP4 / YouTube)..." style="width: 100%; padding: 10px; margin-bottom: 8px; box-sizing: border-box; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 8px;" />
+        <button onclick="window.previewVideoUrlUpload()" style="width: 100%; background: #ef4444; color: #fff; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Preview from Link</button>
+    </div>
+
+    <!-- Divider -->
+    <div style="text-align: center; color: #64748b; font-size: 12px; margin: 10px 0; border-top: 1px solid #334155; padding-top: 10px;">
+        OR SELECT FROM DEVICE
+    </div>
+
+    <!-- Option B: Pick Video from Phone Storage -->
+    <div>
+        <label style="color: #cbd5e1; font-size: 13px; display: block; margin-bottom: 6px;">Upload Video File from Phone:</label>
+        <input type="file" id="videoFileInput" accept="video/*" onchange="window.previewDeviceFile(event)" style="width: 100%; color: #94a3b8; font-size: 12px; background: #0f172a; padding: 8px; border: 1px solid #334155; border-radius: 8px; box-sizing: border-box;" />
+    </div>
+</div>
+
+<!-- "Are You Sure This Is It?" Confirmation Modal -->
+<div id="uploadPreviewModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+    <div style="background: #1e293b; padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; border: 1px solid #334155; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+        <h3 style="margin-top: 0; color: #f8fafc; font-size: 18px;">Are You Sure This Is It?</h3>
+        
+        <!-- Video Preview Box -->
+        <div id="modalVideoPreviewContainer" style="margin: 15px 0; max-height: 220px; overflow: hidden; border-radius: 8px; background: #000;">
+            <!-- Dynamic preview renders here -->
         </div>
 
-      </div>
+        <!-- Yes / No Options inside the Preview Modal -->
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button type="button"
+                onclick="window.confirmUploadYes()"
+                style="background: #22c55e; width: 50%; padding: 12px; border: none; border-radius: 8px; color: #fff; font-weight: bold; cursor: pointer;">
+                Yes
+            </button>
+
+            <button type="button"
+                onclick="window.confirmUploadNo()"
+                style="background: #ef4444; width: 50%; padding: 12px; border: none; border-radius: 8px; color: #fff; font-weight: bold; cursor: pointer;">
+                No
+            </button>
+        </div>
+    </div>
+</div>
+
+                <!-- Social Media Quick Buttons -->
+                <h4 data-i18n="connectSocials" style="color:#f8fafc; margin-bottom:10px;">Connect &amp; Socials</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <a href="https://www.youtube.com/@OfficialCodmMeme-V2" target="_blank" style="text-decoration: none;"><button type="button" style="background: #ff0000;">YouTube</button></a>
+                    <a href="https://discord.com/invite/eHgCYHRZ8g" target="_blank" style="text-decoration: none;"><button type="button" style="background: #5865F2;">Discord</button></a>
+                    <a href="https://www.roblox.com/users/10662937062/profile" target="_blank" style="text-decoration: none;"><button type="button" style="background: #000000; border: 1px solid #334155;">Roblox</button></a>
+                    <a href="https://www.tiktok.com/@officialcodmmemev2" target="_blank" style="text-decoration: none;"><button type="button" style="background: #fe2c55;">TikTok</button></a>
+                </div>
+
+                <h4 style="color:#ff4655; margin:20px 0 10px;">Community Chat</h4>
+                <div class="global-chat-container" style="background: #111; padding: 15px; border-radius: 8px; margin-top: 20px; border: 1px solid #ff4757;">
+                    <h3 style="color: #ff4757; margin-bottom: 10px;">🌍 Global Community Chat</h3>
+                    <div id="chatMessages" dir="ltr" style="height: 200px; overflow-y: auto; background: #1a1a1a; padding: 10px; border-radius: 4px; margin-bottom: 10px; font-size: 13px; color: #fff; direction: ltr; text-align: left; unicode-bidi: normal;">
+                        <!-- Messages will load here dynamically -->
+                    </div>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="chatInput" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type a message to the world..." style="flex: 1; min-width: 0; width: auto; margin-bottom: 0; padding: 8px; border-radius: 4px; border: none;">
+                        <button type="button" id="sendChatBtn" style="width: auto; flex-shrink: 0; margin: 0; background: #ff4757; color: white; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; cursor: pointer;">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Videos & Playlist Section (All 5 Test Videos) -->
+            <div id="videosSection" class="app-section" style="display:none;">
+                <h4 data-i18n="videoGallery" style="color:#ff4655; margin-bottom:12px;">🎬 My Video Gallery &amp; Playlist</h4>
+                <p data-i18n="videoIntro" style="color:#94a3b8; font-size:13px; margin-bottom:15px;">Enjoy watching my latest edits and shorts right here in the app:</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 15px; align-items: center; padding-right: 5px;">
+                    
+                    <!-- Video 1 -->
+                    <div class="video-card">
+                        <iframe width="100%" height="220" src="https://www.youtube.com/embed/JEUqsapKqhU" title="THE BEST CAT MEME EDIT! 🐱🔥 #shorts #cats #memes" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" style="display:block;"></iframe>
+                    </div>
+
+                    <!-- Video 2 -->
+                    <div class="video-card">
+                        <iframe width="100%" height="220" src="https://www.youtube.com/embed/eVqMVS3xrrU" title="That HAII! Anime CODM Transition 🔊🔥 #shorts #codm" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" style="display:block;"></iframe>
+                    </div>
+
+                    <!-- Video 3 -->
+                    <div class="video-card">
+                        <iframe width="100%" height="220" src="https://www.youtube.com/embed/Uujjh4SMETk" title="Cortisol Meter Dropping into CODM! 📉🔥 #shorts #codm #memes" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" style="display:block;"></iframe>
+                    </div>
+
+                    <!-- Video 4 -->
+                    <div class="video-card">
+                        <iframe width="100%" height="220" src="https://www.youtube.com/embed/rHs-ntHCl5U" title="Yuta Okkotsu Fake Collab Edit! ⚔️✨ #shorts #jjk #gachalife" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" style="display:block;"></iframe>
+                    </div>
+
+                    <!-- Video 5 -->
+                    <div class="video-card">
+                        <iframe width="100%" height="220" src="https://www.youtube.com/embed/0zv8yIfynRQ" title="When Sukuna Destroys The Phone... 💀🔥 #shorts #jjk #codm" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" style="display:block;"></iframe>
+                    </div>
+
+                    <div class="pinned-video-container" style="background: #111; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                    <div style="color: #ff4757; font-weight: bold; font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px;">
+                📌 PINNED VIDEO
+                </div>
+                <video controls width="100%" style="border-radius: 6px;">
+              <source src="https://github.com/officialcodmmemev2-eng/codm-cinema-videos/raw/refs/heads/main/lv_7609503684661218565_20260924220708.mp4" type="video/mp4">
+               </video>
+                </div>
+
+                </div>
+
+                <div class="upload-container" style="background: #1a1a1a; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="color: #ff4757; margin-bottom: 10px;">Upload Video to Global Feed</h3>
+                    <input type="text" id="videoTitleInput" placeholder="Enter video title..." style="width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 4px; border: none;">
+                    <input type="text" id="globalVideoUrlInput" placeholder="Paste GitHub Raw (.mp4) link here..." style="width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 4px; border: none;">
+                    <button id="uploadShareBtn" type="button" style="background: #ff4757; color: white; border: none; padding: 10px; width: 100%; border-radius: 4px; font-weight: bold; cursor: pointer;">
+                        Upload &amp; Share
+                    </button>
+                    <p id="uploadStatus" style="display:none; color: yellow; margin-top: 10px;"></p>
+                </div>
+                <div id="dynamicVideoFeed"></div>
+            </div>
+
+            <div id="arcadeSection" class="app-section" style="display:none;"><div id="arcRoot" class="arc"></div></div>
+            <div id="gunsmithSection" class="app-section" style="display:none;"></div>
+            <div id="lfgSection" class="app-section" style="display:none;"></div>
+
+            <!-- Friends Messaging Section -->
+            <div id="messagesSection" class="app-section" style="display: none; padding: 15px; color: #fff;">
+                <div id="friendsListView">
+                    <!-- Add Friend Search Section -->
+                    <div style="background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                        <h4 data-i18n="findAndAdd" style="margin: 0 0 8px 0; color: #f8fafc; font-size: 13px;">Find &amp; Add Friends</h4>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="globalSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Search username to add..." oninput="searchGlobalUsers()" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; outline: none;">
+                        </div>
+                        <div id="globalSearchResults" style="margin-top: 8px;"></div>
+                    </div>
+
+                    <!-- Confirmed Friends List -->
+                    <h4 data-i18n="yourFriends" style="color: #f8fafc; font-size: 14px; margin-bottom: 8px;">Your Friends Chat</h4>
+                    <div id="friendsListContainer"></div>
+                </div>
+
+                <!-- Active Chat Conversation Window -->
+                <div id="activeChatView" style="display: none; flex-direction: column; height: calc(100% - 40px);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 6px;">
+                        <button type="button" data-i18n="back" onclick="closeChat()" style="background: #334155; width: auto; padding: 4px 10px; font-size: 11px;">← Back</button>
+                        <div style="flex: 1; padding: 5px 10px; text-align: center;">
+                            <h3 id="activeChatTitle" style="margin: 0; color: #ff4655; font-size: 13px;">Chat with Friend</h3>
+                        </div>
+                        <button type="button" data-i18n="startVideoCall" onclick="startVideoCall()" style="width:auto; margin:0; padding:6px 10px; font-size:11px;">Video Call</button>
+                    </div>
+
+                    <!-- Live Message History Stream -->
+                    <div id="chatMessagesContainer" style="flex: 1; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; min-height: 220px; max-height: 250px;">
+                        <!-- Messages will load here dynamically -->
+                    </div>
+
+                    <div id="typingIndicatorBox" style="font-size: 11px; color: #ff4655; font-style: italic; min-height: 16px; margin-bottom: 4px; padding-left: 4px; display: none; align-items: center; gap: 4px;">
+                        <span aria-hidden="true">⚡</span>
+                        <span id="typingIndicatorText"></span>
+                    </div>
+
+                    <!-- Message Input Form -->
+                    <div style="display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; padding: 10px !important; background: #1e293b !important; border-radius: 8px !important; width: 100% !important; box-sizing: border-box !important;">
+                        
+                        <!-- Hidden File Input -->
+                        <input type="file" id="chatMediaInput" accept="image/*" style="display: none;" onchange="handleMediaUpload(this)">
+                        
+                        <!-- Paperclip Button -->
+                        <button type="button" onclick="document.getElementById('chatMediaInput').click()" style="background: #334155 !important; border: none !important; color: #38bdf8 !important; width: 38px !important; height: 38px !important; min-width: 38px !important; border-radius: 50% !important; font-size: 16px !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important;">📎</button>
+                        
+                        <!-- Text Input Box -->
+                        <input type="text" id="messageInput" data-i18n-placeholder="typeMessage" placeholder="Type a message..." style="flex: 1 !important; min-width: 0 !important; width: auto !important; padding: 10px 12px !important; border-radius: 6px !important; border: 1px solid #475569 !important; background: #0f172a !important; color: #fff !important; font-size: 14px !important; outline: none !important;">
+                        
+                        <!-- Send Button -->
+                        <button data-i18n="send" onclick="sendChatMessageData()" style="background: #f43f5e !important; color: #fff !important; border: none !important; padding: 10px 16px !important; width: auto !important; min-width: 75px !important; border-radius: 6px !important; font-weight: bold !important; cursor: pointer !important;">Send</button>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div id="profileSection" class="app-section" style="display:none;">
+                <h4 data-i18n="userProfile">User Profile</h4>
+                
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                    <div id="profileAvatarContainer" style="width: 70px; height: 70px; border-radius: 50%; overflow: hidden; border: 2px solid #ff4655; background: #0f172a; display: flex; justify-content: center; align-items: center; flex-shrink: 0;">
+                        <img id="profileImageDisplay" src="images/default-avatar.png" alt="Profile Photo" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                        <span id="profileInitials" style="font-size: 20px; font-weight: bold; color: #ff4655;">?</span>
+                    </div>
+                    <div>
+                        <p data-i18n="currentUser" style="margin: 0; color: #94a3b8; font-size: 13px;">Current User:</p>
+                        <span id="profileUsername" style="color:#fff; font-weight:bold; font-size: 16px;"></span>
+                    </div>
+                </div>
+                
+                <div style="background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid #334155; margin-top: 10px;">
+                    <label data-i18n="changeUsername" style="font-size: 13px; color: #94a3b8; display: block; margin-bottom: 8px;">Change Profile Username:</label>
+                    <input type="text" id="newUsernameInput" data-i18n-placeholder="enterNewUsername" placeholder="Enter new username...">
+                    <button type="button" data-i18n="updateUsername" onclick="updateProfileUsername()" style="margin-top: 5px;">Update Username</button>
+                </div>
+
+                <div style="background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid #334155; margin-top: 15px;">
+                    <label data-i18n="uploadProfilePhoto" style="font-size: 13px; color: #94a3b8; display: block; margin-bottom: 8px;">Upload Profile Photo:</label>
+                    <input type="file" id="profileImageInput" accept="image/*" style="color: #94a3b8; font-size: 12px; margin-bottom: 10px; width: 100%;">
+                    <button type="button" id="saveProfilePhotoBtn" onclick="updateProfilePhoto()" style="background: #ff4757; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;">Save Photo</button>
+                </div>
+
+                <!-- v2.0.0: CodmCinema XP Level & Badges Showcase -->
+                <div id="v2ProfileBadges" class="v2-profile-badges">
+                    <div class="v2-xp-head">
+                        <span class="v2-xp-title" id="v2XpLevel">⚡ Level 1 · Rookie</span>
+                        <span class="v2-xp-num" id="v2XpText">0 / 200 XP</span>
+                    </div>
+                    <div class="s11-progress-track">
+                        <div id="v2XpBar" class="v2-xp-fill" style="width:0%;"></div>
+                    </div>
+                    <div id="v2BadgeGrid" class="v2-badge-grid"></div>
+                </div>
+
+                <section id="callHistorySection" class="call-history-section" aria-labelledby="callHistoryHeading">
+                    <h3 id="callHistoryHeading">Recent Call Logs</h3>
+                    <ul id="callHistoryList" class="call-history-list" aria-live="polite">
+                        <li class="call-history-loading">Loading call history...</li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settingsSection" class="app-section" style="display:none;">
+                <h4 data-i18n="settingsTitle">Settings</h4>
+
+                <div class="setting-item" style="padding:10px; background:#1e293b; border-radius:8px; display:inline-flex; align-items:center; gap:8px; margin-bottom:15px;">
+                    <label for="languageSelector" data-i18n="languageLabel" style="color:#f8fafc; font-size:13px;">🌐 Language:</label>
+                    <select id="languageSelector" onchange="changeLanguage(this.value)" style="background:#0f172a; color:#fff; border:1px solid #475569; padding:6px; border-radius:4px; outline:none;">
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="tl">Tagalog</option>
+                    </select>
+                </div>
+
+                <div class="setting-item" style="margin-bottom:15px;">
+                    <label for="profileStatusSelect" data-i18n="profileStatus">Profile Status</label>
+                    <select id="profileStatusSelect" onchange="setStatus(this.value)" style="width:auto; padding:8px; background:#0f172a; border:1px solid #334155; color:#fff; border-radius:6px;">
+                        <option value="online" data-i18n="online">Online</option>
+                        <option value="sleep" data-i18n="sleep">Sleep</option>
+                        <option value="dnd" data-i18n="doNotDisturb">Do Not Disturb</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 16px; padding: 14px; background: #1a1c20; border-radius: 6px; border: 1px solid #2a2d32;">
+                    <label for="ringtoneSelect" style="color: #ff4655; font-size: 13px; font-weight: bold; display: block; margin-bottom: 8px;">🎖️ Incoming Call Ringtone:</label>
+                    <select id="ringtoneSelect" style="width: 100%; padding: 8px; background: #2a2d32; color: white; border: 1px solid #ff4655; border-radius: 4px; font-size: 13px; cursor: pointer; outline: none;">
+                        <option value="classic">Default Standard Chime</option>
+                        <option value="codm_theme">CODM Season Theme Song</option>
+                        <option value="codm_nuke">Tactical Nuke Siren Alert</option>
+                        <option value="codm_kill">Multiplayer Match Start Notification</option>
+                    </select>
+                </div>
+                
+                <div class="setting-item">
+                    <span data-i18n="darkModeActive">Dark Mode Active</span>
+                    <label class="switch">
+                        <input type="checkbox" id="darkModeToggle" onclick="toggleDarkMode()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item" style="margin-bottom:20px;">
+                    <span data-i18n="ramSaver">RAM Saver Optimizer</span>
+                    <label class="switch">
+                        <input type="checkbox" id="ramSaverToggle" onclick="toggleRamSaver()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button type="button" data-i18n="checkForUpdates" onclick="manualCheckForUpdates()" style="background:#2563eb; margin-bottom:10px;">Check for Updates</button>
+                <button type="button" data-i18n="deleteAccountData" onclick="handleDeleteAccount()" style="background:#dc2626; margin-bottom:10px;">Delete Account Data</button>
+                <button type="button" data-i18n="logOut" onclick="handleLogout()" style="background:#475569;">Log Out</button>
+            </div>
+
+            <!-- App Credits & Legal Section -->
+            <div id="creditsSection" class="app-section" style="display:none;">
+                <h4 data-i18n="appCredits" style="color:#ff4655;">🏆 App Credits</h4>
+                <p style="color:#f8fafc; font-size:13px; margin-bottom:5px;"><strong data-i18n="leadDeveloper">Lead Developer / Owner:</strong> Steven</p>
+                <p style="color:#94a3b8; font-size:13px; margin-bottom:15px;"><strong data-i18n="platform">Platform:</strong> Codm Official-V2 Network</p>
+                <blockquote style="background:#0f172a; border-left:3px solid #ff4655; margin:0 0 20px 0; padding:10px; font-style:italic; font-size:13px; color:#cbd5e1;">
+                    <span data-i18n="creditsQuote">“Engineered for the elite community. Standby for future updates!”</span>
+                </blockquote>
+
+                <h4 data-i18n="legalNotices" style="color:#ff4655; margin-top:20px;">⚖️ Legal Notices</h4>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.5;">
+                    <span data-i18n="copyrightNotice">© 2026 CodmCinema. All rights reserved.</span><br>
+                    <span data-i18n="creditsRights">This application and its original content, features, and source code are the exclusive property of the owner and are protected by international intellectual property laws. Unauthorized copying, modification, or distribution is strictly prohibited.</span>
+                </p>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.5;">
+                    <strong data-i18n="disclaimer">Disclaimer:</strong> <span data-i18n="creditsDisclaimer">This application is an independent community project. It is not affiliated with, authorized, sponsored, or endorsed by Activision Publishing, Inc., Call of Duty, or any of their associated entities.</span>
+                </p>
+            </div>
+
+            <!-- Terms of Use Section -->
+            <div id="termsSection" class="app-section" style="display:none;">
+                <h4 data-i18n="termsTitle" style="color:#ff4655;">📜 TERMS OF USE</h4>
+                <p style="color:#64748b; font-size:11px; margin-bottom:10px;"><span data-i18n="lastUpdated">Last Updated:</span> <span data-i18n="termsUpdatedDate">August 29, 2026</span></p>
+                <p data-i18n="termsIntro" style="color:#94a3b8; font-size:12px; line-height:1.4; margin-bottom:12px;">
+                    Welcome to CodmCinema Mobile (operated via the Codm Official-V2 Network). Please read these Terms of Use ("Terms") carefully before using our application. By accessing or using the app, you agree to be bound by these Terms. If you do not agree, do not use the app.
+                </p>
+
+                <h5 data-i18n="termsOwnershipTitle" style="color:#f8fafc; margin:10px 0 5px 0;">1. OWNERSHIP AND INTELLECTUAL PROPERTY</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.4; margin-bottom:10px;">
+                    <strong data-i18n="proprietaryRights">Proprietary Rights:</strong> <span data-i18n="proprietaryRightsText">The application, including its source code, design, graphics, user interface, features, and the tagline "Engineered for the elite community," is the exclusive intellectual property of the Lead Developer/Owner (Steven) and CodmCinema.</span><br><br>
+                    <strong data-i18n="protection">Protection:</strong> <span data-i18n="protectionText">This platform is protected by international copyright, trademark, and intellectual property laws.</span><br><br>
+                    <strong data-i18n="noCloning">No Stealing or Cloning:</strong> <span data-i18n="noCloningText">You are granted a limited, personal, non-exclusive, and non-transferable license to use this app. You expressly agree not to copy, clone, redistribute, decompile, reverse engineer, or modify any part of this application or its network features without prior written consent from Steven.</span>
+                </p>
+
+                <h5 data-i18n="termsDisclaimerTitle" style="color:#f8fafc; margin:10px 0 5px 0;">2. IMPORTANT ACTIVISION &amp; CODM DISCLAIMER</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.4; margin-bottom:10px;">
+                    <strong data-i18n="independentProject">Independent Project:</strong> <span data-i18n="independentProjectText">CodmCinema Mobile is a strictly independent, fan-made community platform.</span><br><br>
+                    <strong data-i18n="noAffiliation">No Affiliation:</strong> <span data-i18n="noAffiliationText">This app is not affiliated with, authorized, sponsored, endorsed, or maintained by Activision Publishing, Inc., Tencent Games, Call of Duty, Call of Duty: Mobile, or any of their associated entities.</span><br><br>
+                    <strong data-i18n="trademarks">Trademarks:</strong> <span data-i18n="trademarksText">"Call of Duty," "CODM," and all related names, logos, and assets are registered trademarks of Activision Publishing, Inc. Their use within this app is strictly for identification and community purposes under fair use, with no intent to infringe upon or claim ownership of Activision’s property.</span>
+                </p>
+
+                <h5 data-i18n="termsConductTitle" style="color:#f8fafc; margin:10px 0 5px 0;">3. USER CONDUCT AND PROHIBITED ACTIONS</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.4; margin-bottom:10px;">
+                    <span data-i18n="conductIntro">By using the Codm Official-V2 Network, you agree that you will not:</span><br>
+                    <span data-i18n="conductIllegal">• Use the app for any illegal or unauthorized purposes.</span><br>
+                    <span data-i18n="conductSecurity">• Attempt to bypass, disrupt, or exploit the app’s network security or servers.</span><br>
+                    <span data-i18n="conductScrape">• Use automated bots, scrapers, or tools to harvest data from the platform.</span><br>
+                    <span data-i18n="conductImpersonate">• Impersonate staff, developers, or other players.</span>
+                </p>
+
+                <h5 data-i18n="termsLiabilityTitle" style="color:#f8fafc; margin:10px 0 5px 0;">4. LIMITATION OF LIABILITY</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.4; margin-bottom:10px;">
+                    <strong data-i18n="asIs">"As-Is" Basis:</strong> <span data-i18n="asIsText">This app and network are provided on an "as-is" and "as-available" basis. Steven and the development team make no guarantees that the platform will remain uninterrupted, error-free, or compatible with future game updates.</span><br><br>
+                    <strong data-i18n="noDamages">No Damages:</strong> <span data-i18n="noDamagesText">In no event shall the app owner or developers be liable for any direct, indirect, incidental, or consequential damages resulting from your use or inability to use the application.</span>
+                </p>
+
+                <h5 data-i18n="termsTerminationTitle" style="color:#f8fafc; margin:10px 0 5px 0;">5. TERMINATION</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.4; margin-bottom:10px;">
+                    <strong data-i18n="accountRevocation">Account Revocation:</strong> <span data-i18n="accountRevocationText">We reserve the right, without notice and at our sole discretion, to terminate your license to use the app and block your access to the Codm Official-V2 Network if you violate any part of these Terms.</span>
+                </p>
+
+                <h5 data-i18n="termsContactTitle" style="color:#f8fafc; margin:10px 0 5px 0;">6. CONTACT AND ENFORCEMENT</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.4; margin-bottom:15px;">
+                    <span data-i18n="termsContactText">For questions regarding these Terms or to request permission for asset use, contact the Lead Developer (Steven) directly through the official community support channels.</span>
+                </p>
+            </div>
+
+            <!-- Community Guidelines Section -->
+            <div id="guidelinesSection" class="app-section" style="display:none;">
+                <h4 data-i18n="guidelinesTitle" style="color:#ff4655;">🤝 COMMUNITY GUIDELINES</h4>
+                <p style="color:#64748b; font-size:11px; margin-bottom:10px;">Last Updated: October 17, 2026</p>
+                <p style="color:#94a3b8; font-size:13px; line-height:1.5; margin-bottom:14px;">
+                    CodmCinema is a community for CODM fans. To keep it fun and safe for everyone, please follow these rules when you post videos, comment, chat, or call.
+                </p>
+
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">1️⃣ No sexual content</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">Do not post nudity, sexually explicit videos, or sexual comments and messages.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">2️⃣ No violent or repulsive content</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">No gore, graphic injuries, or videos made to shock or disgust people. Normal game footage, such as in-game kills, is fine.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">3️⃣ No hateful or abusive content</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">Do not attack people for their race, religion, gender, sexuality, disability, nationality, or any other group they belong to.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">4️⃣ No harassment or bullying</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">Do not insult, threaten, mock, or repeatedly target another user. This includes comments, chat messages, and video calls. Do not share anyone's private information, such as addresses, phone numbers, or passwords.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">5️⃣ No harmful or dangerous acts</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">Do not post videos that promote dangerous stunts, challenges, scams, hacking, or anything that could get someone hurt.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">6️⃣ No suicide, self-harm, or eating disorder content</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">Do not post or encourage content about hurting yourself or others. If you are struggling, please talk to someone you trust, or contact your local emergency or crisis services.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">7️⃣ Child safety</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">We have zero tolerance for any content that sexualizes, exploits, or endangers children. Accounts involved will be blocked right away. If a child is in danger, contact your local authorities.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">8️⃣ No spam, scams, or impersonation</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">Do not post spam, misleading links, or fake giveaways. Do not pretend to be Steven, staff, or another player.</p>
+                </div>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <h5 style="color:#f8fafc; margin:0 0 5px 0; font-size:14px;">9️⃣ Respect other people's work</h5>
+                    <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin:0;">Only post videos you made or have permission to share. CodmCinema is a fan community and is not affiliated with Activision or Call of Duty.</p>
+                </div>
+
+                <h5 style="color:#f8fafc; margin:16px 0 6px 0; font-size:14px;">🚩 How reporting works</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin-bottom:10px;">
+                    See something that breaks these rules? Tap <b>Report</b> on the video, choose what's going on, and press <b>Next</b>. Your report goes straight to Steven. You can't report your own videos, and the owner never sees who reported them.
+                </p>
+
+                <h5 style="color:#f8fafc; margin:16px 0 6px 0; font-size:14px;">⚖️ If a video is reported</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin-bottom:10px;">
+                    A reported video may be hidden while it is reviewed. The owner is told it is being reviewed and can send a message to explain their side. After the review, the video is either restored or deleted.
+                </p>
+
+                <h5 style="color:#f8fafc; margin:16px 0 6px 0; font-size:14px;">🚫 What can happen</h5>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.5; margin-bottom:15px;">
+                    Content that breaks these guidelines can be removed. Repeated or serious violations can lead to your access to the app being blocked, as described in the Terms of Use.
+                </p>
+            </div>
+
+            <!-- Contact Us Section -->
+            <div id="contactSection" class="app-section" style="display:none;">
+                <h4 data-i18n="contactUs" style="color:#ff4655;">📬 Contact Us</h4>
+                <p data-i18n="contactIntro" style="color:#94a3b8; font-size:13px; margin-bottom:15px;">Have questions, feedback, or need support? Reach out directly to Lead Developer Steven:</p>
+                
+<!-- Support Assistant -->
+                <div id="supportChat" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:15px;">
+                    <div style="color:#ff4655; font-size:12px; font-weight:bold; text-transform:uppercase; letter-spacing:1px;">🤖 Support Assistant</div>
+                    <div id="supportMessages" style="height:230px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin:10px 0;"></div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"><button type="button" onclick="sendSupportMessage('How do I report a video?')" style="width:auto; margin:0; padding:6px 10px; background:#1e293b; border:1px solid #334155; color:#cbd5e1; border-radius:14px; font-size:11px; cursor:pointer;">How do I report a video?</button> <button type="button" onclick="sendSupportMessage('CCTV is black')" style="width:auto; margin:0; padding:6px 10px; background:#1e293b; border:1px solid #334155; color:#cbd5e1; border-radius:14px; font-size:11px; cursor:pointer;">CCTV is black</button> <button type="button" onclick="sendSupportMessage('Change my username')" style="width:auto; margin:0; padding:6px 10px; background:#1e293b; border:1px solid #334155; color:#cbd5e1; border-radius:14px; font-size:11px; cursor:pointer;">Change my username</button> <button type="button" onclick="sendSupportMessage('Why was my video hidden?')" style="width:auto; margin:0; padding:6px 10px; background:#1e293b; border:1px solid #334155; color:#cbd5e1; border-radius:14px; font-size:11px; cursor:pointer;">Why was my video hidden?</button></div>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="supportInput" maxlength="300" placeholder="Ask a question..." autocomplete="off" style="flex:1; min-width:0; width:auto; margin:0; padding:10px; background:#1e293b; border:1px solid #334155; color:#fff; border-radius:8px; font-size:13px;">
+                        <button type="button" id="supportSendBtn" onclick="sendSupportMessage()" style="width:auto; margin:0; padding:10px 14px; background:#ff4655; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Send</button>
+                    </div>
+                    <button type="button" onclick="escalateSupportChat()" style="width:100%; margin:10px 0 0; padding:9px; background:#334155; color:#fff; border:none; border-radius:8px; font-size:12px; cursor:pointer;">📨 Send this chat to Steven</button>
+                    <p style="color:#64748b; font-size:11px; line-height:1.4; margin:8px 0 0;">Automated assistant, so answers can be wrong. For a real reply, fill in your email below and send the chat to Steven.</p>
+                </div>
+
+                <p style="color:#94a3b8; font-size:12px; margin:0 0 8px;">Or message Steven directly:</p>
+                <div id="contactForm">
+                    <div style="background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid #334155;">
+                        <input type="text" id="contactName" data-i18n-placeholder="yourName" placeholder="Your Name" required style="margin-bottom:10px;">
+                        <input type="email" id="contactEmail" data-i18n-placeholder="yourEmail" placeholder="Your Email" required style="margin-bottom:10px;">
+                        <textarea id="contactMessage" data-i18n-placeholder="typeMessageHere" rows="4" placeholder="Type your message here..." required style="width:100%; background:#1e293b; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px; font-size:13px; resize:none; box-sizing:border-box; margin-bottom:10px;"></textarea>
+                        <button type="button" data-i18n="sendMessage" onclick="handleContactSubmit(event)" style="background:#ff4655;">Send Message</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Panel Section (Only for STEVEN) -->
+            <div id="adminSection" class="app-section" style="display:none;">
+                <h4 data-i18n="adminPanel" style="color:#ff4655;">🛡️ Admin Control Panel</h4>
+                <p data-i18n="adminTools" style="color:#94a3b8; font-size:13px;">Exclusive tools for Steven:</p>
+
+                <!-- 📊 LIVE ADMIN ANALYTICS DASHBOARD WIDGET -->
+                <div id="adminAnalyticsWidget" style="margin-bottom: 16px; padding: 16px; background: #1a1c20; border-radius: 8px; border: 1px solid #ff4655; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                    <div style="color: #ff4655; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">📈 System Analytics</div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+                        <span style="color: white; font-size: 14px;">Total Successful APK Downloads:</span>
+                        <!-- 🔢 Dynamic Live Counter Badge -->
+                        <span id="totalDownloadsCount" style="background: #ff4655; color: white; padding: 4px 12px; border-radius: 12px; font-family: monospace; font-size: 16px; font-weight: bold; box-shadow: 0 0 8px rgba(255,70,85,0.5);">
+                            0
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Admin sub-tabs -->
+                <div style="display:flex; gap:6px; margin-bottom:12px;">
+                    <button type="button" id="adminTabCctv" onclick="adminShowPanel('cctv')" style="flex:1; width:auto; margin:0; padding:10px 4px; border:none; border-radius:6px; color:#fff; font-weight:bold; font-size:12px; cursor:pointer; background:#ff4655;">📹 CCTV</button>
+                    <button type="button" id="adminTabPosts" onclick="adminShowPanel('posts')" style="flex:1; width:auto; margin:0; padding:10px 4px; border:none; border-radius:6px; color:#fff; font-weight:bold; font-size:12px; cursor:pointer; background:#334155;">🎬 Posts</button>
+                    <button type="button" id="adminTabSystem" onclick="adminShowPanel('system')" style="flex:1; width:auto; margin:0; padding:10px 4px; border:none; border-radius:6px; color:#fff; font-weight:bold; font-size:12px; cursor:pointer; background:#334155;">⚙️ System</button>
+                </div>
+
+                <!-- 1. CCTV stream controls -->
+                <div id="adminPanelCctv">
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:14px; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:4px 0; color:#cbd5e1;"><span>Stream state</span><b id="adminCctvState">--</b></div>
+                        <div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:4px 0; color:#cbd5e1;"><span>Connection</span><b id="adminCctvConn">--</b></div>
+                        <div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:4px 0; color:#cbd5e1;"><span>Availability</span><b id="adminCctvUptime">--</b></div>
+                        <div style="display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:4px 0; color:#cbd5e1;"><span>Last checked</span><b id="adminCctvLast">--</b></div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="adminCctvToggleBtn" onclick="adminToggleCctv()" style="width:auto; margin:0; padding:10px 14px; border:none; border-radius:6px; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; background:#ef4444;">⏻ Turn Stream OFF</button>
+                        <button type="button" onclick="adminCctvCheckNow()" style="width:auto; margin:0; padding:10px 14px; border:none; border-radius:6px; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; background:#334155;">🔄 Check now</button>
+                    </div>
+                    <p style="color:#64748b; font-size:11px; line-height:1.4; margin-top:10px;">Turning the stream OFF hides the camera for every user and stops connection checks. The camera address is on your home network, so it only loads on that network.</p>
+                </div>
+
+                <!-- 2. Global posts and videos -->
+                <div id="adminPanelPosts" style="display:none;">
+                    <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                        <select id="adminPostFilter" onchange="adminLoadPosts()" style="flex:1; width:auto; padding:8px; background:#0f172a; border:1px solid #334155; color:#fff; border-radius:6px;">
+                            <option value="all">All posts &amp; videos</option>
+                            <option value="reported">Reported only</option>
+                            <option value="review">Under termination review</option>
+                        </select>
+                        <button type="button" onclick="adminLoadPosts()" style="width:auto; margin:0; padding:10px 14px; border:none; border-radius:6px; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; background:#334155;">🔄</button>
+                    </div>
+                    <p id="adminPostsCount" style="color:#94a3b8; font-size:12px; margin:0 0 8px;"></p>
+                    <div id="adminPostsList"></div>
+                </div>
+
+                <!-- 3. System settings -->
+                <div id="adminPanelSystem" style="display:none;">
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:14px; margin-bottom:12px;">
+                        <div style="color:#ff4655; font-size:12px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">System status</div>
+                        <div id="adminSystemStatus"></div>
+                        <button type="button" onclick="adminRefreshSystemStatus()" style="width:auto; margin:0; padding:10px 14px; border:none; border-radius:6px; color:#fff; font-weight:bold; cursor:pointer; font-size:13px; background:#334155; margin-top:8px;">🔄 Refresh status</button>
+                    </div>
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:14px; margin-bottom:12px;">
+                        <div style="color:#ff4655; font-size:12px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Preferences</div>
+                        <label for="adminPingSelect" style="color:#cbd5e1; font-size:13px; display:block; margin-bottom:6px;">CCTV connection check interval</label>
+                        <select id="adminPingSelect" onchange="adminSetPingInterval(this.value)" style="width:100%; padding:8px; background:#0f172a; border:1px solid #334155; color:#fff; border-radius:6px;">
+                            <option value="5">Every 5 seconds</option>
+                            <option value="10" selected>Every 10 seconds</option>
+                            <option value="30">Every 30 seconds</option>
+                            <option value="60">Every 60 seconds</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                    <button type="button" data-i18n="contactMessages" onclick="openContactMessages()">Contact Us Messages</button>
+                    <button type="button" onclick="openBanAppealForms()">⛔ Ban Appeal Form</button>
+                    <button type="button" onclick="openBannedUserMessages()">⛔ From Banned User</button>
+                    <button type="button" onclick="adminSendAlert()">📢 Send Alert to Everyone</button>
+                    <button type="button" onclick="adminTestAlert()">🔔 Test Call-style Alert</button>
+                    <button type="button" onclick="adminOverlaySetup()">🪟 Overlay / Lock-screen Setup</button>
+                    <button type="button" data-i18n="changelogEditor" onclick="openAppVersionEditor()">Changelog Editor</button>
+                    <button type="button" onclick="openChangelogEditor()">Home Feed Changelog</button>
+                    <button type="button" data-i18n="myVideosManager" onclick="alert('My Videos manager opened.')">My Videos Manager</button>
+                </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Bar -->
+           <div class="bottom-nav">
+                <button type="button" class="nav-btn active" data-i18n="home" onclick="switchTab('homeSection', event)">Home</button>
+                <button type="button" class="nav-btn" data-i18n="videos" onclick="switchTab('videosSection', event)">Videos</button>
+                <button type="button" class="nav-btn" onclick="switchTab('arcadeSection', event)">🎮 Arcade</button>
+                <button type="button" id="gunsmithNavBtn" class="nav-btn" onclick="switchTab('gunsmithSection', event)">🔫 Gunsmith</button>
+                <button type="button" id="lfgNavBtn" class="nav-btn" onclick="switchTab('lfgSection', event)">👥 Squad LFG</button>
+                <button type="button" class="nav-btn" data-i18n="profile" onclick="switchTab('profileSection', event)">Profile</button>
+                <button type="button" class="nav-btn" data-i18n="settings" onclick="switchTab('settingsSection', event)">Settings</button>
+                <button type="button" class="nav-btn" data-i18n="credits" onclick="switchTab('creditsSection', event)">Credits</button>
+                <button type="button" class="nav-btn" data-i18n="terms" onclick="switchTab('termsSection', event)">Terms</button>
+                <button type="button" class="nav-btn" data-i18n="guidelines" onclick="switchTab('guidelinesSection', event)">Guidelines</button>
+                <button type="button" id="navChatBtn" class="nav-btn nav-chat-btn" data-i18n="messages" onclick="switchTab('messagesSection', event)">
+                    Messages
+                    <span id="chatBadge" class="chat-badge" aria-label="Unread messages" hidden>0</span>
+                </button>
+                <button type="button" class="nav-btn" data-i18n="contact" onclick="switchTab('contactSection', event)">Contact</button>
+                <button type="button" class="nav-btn" id="adminTabBtn" data-i18n="admin" onclick="switchTab('adminSection', event)" style="display:none; color:#ff4655;">Admin</button>
+            </div>
+        </div>
+
     </div>
 
-    <!-- TAB 2: COMMUNITY Q&A -->
-    <div id="tab-qa" class="tab-panel" role="tabpanel">
-      <div class="section-header">
-        <h2 class="section-title">Community Q&amp;A</h2>
-        <span class="section-code">[INTEL BRIEFING]</span>
-      </div>
-
-      <div class="stack-list">
-        <article class="tactical-card chamfer-md">
-          <h3 class="qa-question">
-            <span class="qa-tag">Q01</span>
-            Is Codm Official-V2 affiliated with Activision or Call of Duty: Mobile?
-          </h3>
-          <p class="qa-answer">
-            No. This is a 100% independent, fan-made community hub created by @OfficialCodmMeme-V2 for fellow Call of Duty: Mobile players, meme creators, and fans.
-          </p>
-        </article>
-
-        <article class="tactical-card chamfer-md">
-          <h3 class="qa-question">
-            <span class="qa-tag">Q02</span>
-            How can I submit my CODM clips or memes to be featured?
-          </h3>
-          <p class="qa-answer">
-            Join our Discord server via the invite button on the Home tab and drop your clips in the community submissions channel for a chance to be featured on YouTube or CodmCinema.
-          </p>
-        </article>
-
-        <article class="tactical-card chamfer-md">
-          <h3 class="qa-question">
-            <span class="qa-tag">Q03</span>
-            What is the CodmCinema Web App?
-          </h3>
-          <p class="qa-answer">
-            CodmCinema is our dedicated fan-made web showcase where you can watch curated CODM edits, cinematic montages, and special community video releases in one place.
-          </p>
-        </article>
-
-        <article class="tactical-card chamfer-md">
-          <h3 class="qa-question">
-            <span class="qa-tag">Q04</span>
-            How do I join community customs or Roblox game nights?
-          </h3>
-          <p class="qa-answer">
-            Follow our Roblox profile linked on the Home tab and turn on notifications in the Discord server so you never miss room codes or custom lobby announcements.
-          </p>
-        </article>
-      </div>
+    <div id="videoCallPanel" class="video-call-panel" aria-label="Video call">
+        <div class="video-container">
+            <p id="videoCallStatus" data-i18n="callReady" class="video-call-status">Ready to start a video call.</p>
+            <div id="connectionStatusBadge" class="connection-status-badge" role="status" aria-live="polite">
+                <span id="statusIndicatorDot" class="status-indicator-dot"></span>
+                <span id="statusIndicatorText">CONNECTING</span>
+            </div>
+            <div id="videoCallVideos" class="video-call-videos" hidden>
+                <video id="remoteVideo" autoplay playsinline></video>
+                <video id="localVideo" autoplay playsinline muted></video>
+            </div>
+            <div class="call-controls">
+                <button id="acceptVideoCallBtn" type="button" data-i18n="acceptCall" hidden>Accept</button>
+                <button id="declineVideoCallBtn" type="button" data-i18n="declineCall" class="decline-call-btn" hidden>Decline</button>
+                <button id="endVideoCallBtn" type="button" data-i18n="endCall" onclick="endVideoCall()" class="end-call-btn" hidden>End Call</button>
+                <button id="toggleMicBtn" type="button" class="privacy-toggle-btn" aria-pressed="false" hidden>Mute Mic</button>
+                <button id="toggleCamBtn" type="button" class="privacy-toggle-btn" aria-pressed="false" hidden>Camera On</button>
+                <button id="flipCameraBtn" type="button" class="privacy-toggle-btn" hidden>🔄 Flip Camera</button>
+                <button id="toggleScreenShareBtn" type="button" class="privacy-toggle-btn screen-share-btn" aria-pressed="false" hidden>🖥️ Share Screen</button>
+                <button id="captureScreenshotBtn" type="button" class="screenshot-btn" hidden>📸 Take Snapshot</button>
+            </div>
+        </div>
     </div>
 
-    <!-- TAB 3: LATEST UPDATES -->
-    <div id="tab-updates" class="tab-panel" role="tabpanel">
-      <div class="section-header">
-        <h2 class="section-title">Latest Updates &amp; Dispatches</h2>
-        <span class="section-code">[PATCH LOGS]</span>
-      </div>
-
-      <div class="stack-list">
-        <article class="tactical-card chamfer-md">
-          <div class="update-meta">
-            <span class="update-badge">NEW</span>
-            <span>DISPATCH // V2.0 LAUNCH</span>
-          </div>
-          <h3 class="update-title">Codm Official-V2 Fan Hub Deployed</h3>
-          <p class="update-body">
-            Welcome to the new mobile-responsive tactical hub! All official community links—YouTube, Discord, CodmCinema, and Roblox—are now unified in a single fast-loading lobby interface.
-          </p>
-        </article>
-
-        <article class="tactical-card chamfer-md">
-          <div class="update-meta">
-            <span>DISPATCH // CODMCINEMA</span>
-          </div>
-          <h3 class="update-title">CodmCinema Web App Now Live</h3>
-          <p class="update-body">
-            Check out the CodmCinema web app at officialcodmcinema.nekoweb.org for fan-made CODM cinematic edits and meme compilations.
-          </p>
-        </article>
-
-        <article class="tactical-card chamfer-md">
-          <div class="update-meta">
-            <span>DISPATCH // COMMUNITY</span>
-          </div>
-          <h3 class="update-title">Discord Squad &amp; Roblox Hangouts Open</h3>
-          <p class="update-body">
-            Jump into the Discord server to squad up for Multiplayer and Battle Royale matches, or connect via our Roblox profile for weekend community sessions.
-          </p>
-        </article>
-      </div>
+    <!-- Modal Popup Box -->
+    <div id="changelogModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:#1e293b; width:90%; max-width:400px; padding:20px; border-radius:12px; border:1px solid #334155; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+            <!-- Modal Content Dynamically Injected -->
+        </div>
     </div>
 
-  </main>
-
-  <!-- 5. Safe Footer Disclaimer -->
-  <footer>
-    <div class="footer-inner">
-      <p class="footer-disclaimer">
-        Independent Call of Duty: Mobile fan-made community project by @OfficialCodmMeme-V2. Not affiliated with, authorized, or endorsed by Activision Publishing, Inc.
-      </p>
-      <p class="footer-sub">
-        CODM OFFICIAL-V2 // FAN-MADE COMMUNITY HUB
-      </p>
+    <div id="changelogEditorModal" role="dialog" aria-modal="true" aria-labelledby="changelogEditorHeading" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:#1a1c20; border:1px solid #ff4655; padding:20px; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.6); z-index:100001; width:90%; max-width:400px; box-sizing:border-box; flex-direction:column; gap:12px;">
+        <h3 id="changelogEditorHeading" style="color:#ff4655; margin:0 0 10px; font-family:sans-serif;">🛠️ Edit Global App Version</h3>
+        <label for="adminVersionInput" style="color:#ccc; font-size:12px; font-weight:bold;">New Version Number</label>
+        <input id="adminVersionInput" type="text" inputmode="decimal" placeholder="e.g. 1.2.0" autocomplete="off" style="padding:8px; background:#2a2d32; color:white; border:1px solid #444; border-radius:4px; outline:none;">
+        <label for="adminDescInput" style="color:#ccc; font-size:12px; font-weight:bold;">Changelog Description</label>
+        <textarea id="adminDescInput" placeholder="Describe the update..." style="padding:8px; background:#2a2d32; color:white; border:1px solid #444; border-radius:4px; outline:none; height:80px; resize:vertical;"></textarea>
+        <label for="adminUrlInput" style="color:#ccc; font-size:12px; font-weight:bold;">APK Download Link</label>
+        <input id="adminUrlInput" type="url" inputmode="url" placeholder="https://.../app.apk" autocomplete="url" style="padding:8px; background:#2a2d32; color:white; border:1px solid #444; border-radius:4px; outline:none;">
+        <div style="display:flex; gap:10px; margin-top:10px;">
+            <button id="saveChangelogBtn" type="button" style="flex:1; padding:10px; background:#ff4655; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Publish Update</button>
+            <button id="closeChangelogBtn" type="button" onclick="closeAppVersionEditor()" style="flex:1; padding:10px; background:#2a2d32; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Cancel</button>
+        </div>
     </div>
-  </footer>
 
-  <script>
-    // 1. Live HUD Local Clock
-    function updateHudClock() {
-      const clockEl = document.getElementById('hud-clock');
-      if (!clockEl) return;
-      const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-    }
-    updateHudClock();
-    setInterval(updateHudClock, 1000);
+    <!-- Video Review Notice (shown to the owner of a reported video) -->
+    <div id="reviewNoticeModal" role="dialog" aria-modal="true" aria-labelledby="reviewNoticeTitle" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:100005; justify-content:center; align-items:center; padding:20px; box-sizing:border-box;">
+        <div style="background:#1a1c20; border:1px solid #ff4655; border-radius:12px; padding:22px; width:100%; max-width:400px; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-family:sans-serif;">
+            <h3 id="reviewNoticeTitle" style="color:#ff4655; margin:0 0 10px; font-size:18px;">⚠️ Your Recent Video Is Being Reviewed</h3>
+            <p id="reviewNoticeText" style="color:#cbd5e1; font-size:13px; line-height:1.5; margin:0 0 6px;"></p>
+            <p id="reviewNoticeVideo" style="color:#f8fafc; font-size:13px; font-weight:bold; margin:0 0 12px; word-break:break-word;"></p>
+            <textarea id="reviewNoticeMessage" rows="3" maxlength="500" placeholder="Optional: tell Steven why this video should stay..." style="width:100%; box-sizing:border-box; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px; font-size:13px; resize:none; margin-bottom:12px;"></textarea>
+            <div style="display:flex; gap:10px;">
+                <button type="button" id="reviewNoticeSubmitBtn" onclick="submitReviewReport()" style="flex:1; width:auto; margin:0; padding:10px; background:#ff4655; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Submit A Report</button>
+                <button type="button" id="reviewNoticeWaitBtn" onclick="waitForReviewResult()" style="flex:1; width:auto; margin:0; padding:10px; background:#334155; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Wait for Review</button>
+            </div>
+        </div>
+    </div>
 
-    // 2. Single-Page Tab Switcher (Home, Community Q&A, Latest Updates)
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabPanels = document.querySelectorAll('.tab-panel');
+    <!-- Report Video Modal -->
+    <div id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:100006; justify-content:center; align-items:center; padding:20px; box-sizing:border-box;">
+        <div style="background:#1a1c20; border:1px solid #334155; border-radius:12px; padding:20px; width:100%; max-width:400px; max-height:90vh; overflow-y:auto; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-family:sans-serif;">
+            <!-- Step 1: pick a reason -->
+            <div id="reportStepPick">
+                <h3 id="reportModalTitle" style="color:#f8fafc; margin:0 0 4px; font-size:18px;">Report video</h3>
+                <p id="reportVideoName" style="color:#94a3b8; font-size:12px; margin:0 0 12px; word-break:break-word;"></p>
+                <h4 style="color:#f8fafc; margin:0 0 4px; font-size:15px;">What's going on?</h4>
+                <p style="color:#94a3b8; font-size:12px; line-height:1.4; margin:0 0 10px;">We'll check for all Community Guidelines, so don't worry about making the perfect choice. <a href="#" onclick="closeReportModal(); switchTab('guidelinesSection'); return false;" style="color:#38bdf8;">Read the Community Guidelines</a></p>
+                <div id="reportReasonList"></div>
+                <textarea id="reportDetails" rows="2" maxlength="300" placeholder="Optional: add more details..." style="width:100%; box-sizing:border-box; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px; font-size:13px; resize:none; margin:6px 0 12px;"></textarea>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" onclick="closeReportModal()" style="flex:1; width:auto; margin:0; padding:10px; background:#334155; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Cancel</button>
+                    <button type="button" id="reportNextBtn" onclick="submitReport()" disabled style="flex:1; width:auto; margin:0; padding:10px; background:#ff4655; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer; opacity:0.5;">Next</button>
+                </div>
+            </div>
+            <!-- Step 2: confirmation -->
+            <div id="reportStepDone" style="display:none; text-align:center;">
+                <div style="font-size:34px; margin-bottom:8px;">✅</div>
+                <h3 style="color:#f8fafc; margin:0 0 8px; font-size:18px;">Report sent</h3>
+                <p style="color:#cbd5e1; font-size:13px; line-height:1.5; margin:0 0 8px;">Thanks for letting us know. Your report was sent to Steven for review.</p>
+                <p id="reportSafetyNote" style="display:none; color:#fbbf24; font-size:12px; line-height:1.5; margin:0 0 8px;">If someone is in immediate danger, please contact your local emergency services right away.</p>
+                <button type="button" onclick="closeReportModal()" style="width:100%; margin:8px 0 0; padding:10px; background:#ff4655; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Done</button>
+            </div>
+        </div>
+    </div>
 
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = 'tab-' + btn.getAttribute('data-tab');
+    <!-- Share Video Modal -->
+    <div id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:100006; justify-content:center; align-items:center; padding:20px; box-sizing:border-box;">
+        <div style="background:#1a1c20; border:1px solid #334155; border-radius:12px; padding:20px; width:100%; max-width:400px; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-family:sans-serif;">
+            <h3 id="shareModalTitle" style="color:#f8fafc; margin:0 0 4px; font-size:18px;">↗️ Share this video</h3>
+            <p id="shareVideoName" style="color:#94a3b8; font-size:12px; margin:0 0 12px; word-break:break-word;"></p>
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <input type="text" id="shareLinkInput" readonly style="flex:1; min-width:0; width:auto; margin:0; padding:10px; background:#0f172a; border:1px solid #334155; color:#38bdf8; border-radius:8px; font-size:13px;">
+                <button type="button" id="shareCopyBtn" onclick="copyShareLink()" style="width:auto; margin:0; padding:10px 14px; background:#ff4655; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Copy</button>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button type="button" id="shareNativeBtn" onclick="nativeShareLink()" style="display:none; flex:1; width:auto; margin:0; padding:10px; background:#334155; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Share via...</button>
+                <button type="button" onclick="closeShareModal()" style="flex:1; width:auto; margin:0; padding:10px; background:#334155; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
 
-        tabButtons.forEach((b) => {
-          b.classList.remove('active');
-          b.setAttribute('aria-selected', 'false');
-        });
+    <!-- App Update & Notification Modal -->
+    <div id="appNotificationModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100000; justify-content: center; align-items: center; flex-direction: column;">
+        <div style="background: #151b23; padding: 30px; border-radius: 12px; text-align: center; max-width: 420px; width: 90%; border: 2px solid #58a6ff; box-shadow: 0 10px 30px rgba(88,166,255,0.3);">
+            <h2 id="notifTitle" style="color: #58a6ff; margin-top: 0; font-family: sans-serif;">🔔 App Update & Notice</h2>
+            <p id="notifMessage" style="color: #e6edf3; font-size: 14px; line-height: 1.6; font-family: sans-serif; text-align: left;">
+                Loading latest announcements...
+            </p>
+            <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+                <a id="notifActionBtn" href="#" target="_blank" style="display: none; padding: 10px 20px; background: #238636; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">Update Now</a>
+                <button type="button" onclick="closeAppNotification()" style="padding: 10px 20px; background: #30363d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px;">Got It</button>
+            </div>
+        </div>
+    </div>
 
-        tabPanels.forEach((panel) => {
-          panel.classList.remove('active');
-        });
+    <!-- v1.8.0: Creator Profile Popup Modal -->
+    <div id="creatorProfileModal" class="creator-modal" role="dialog" aria-modal="true" aria-labelledby="creatorModalName" style="display:none;">
+        <div class="creator-modal-box">
+            <div class="creator-modal-head">
+                <div>
+                    <h3 id="creatorModalName" class="creator-modal-name">Creator</h3>
+                    <div id="creatorModalMeta" class="creator-modal-meta">CodmCinema Community Builder</div>
+                </div>
+                <button type="button" id="creatorModalCloseBtn" class="creator-modal-close" aria-label="Close">✕</button>
+            </div>
+            <div id="creatorModalStats" class="creator-modal-stats"></div>
+            <div class="creator-modal-actions">
+                <button type="button" id="creatorModalFollowBtn" class="follow-creator-btn" style="display:none;">+ Follow</button>
+            </div>
+            <div id="creatorModalBuilds" class="creator-modal-builds"></div>
+        </div>
+    </div>
 
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-
-        const activePanel = document.getElementById(targetId);
-        if (activePanel) {
-          activePanel.classList.add('active');
-        }
-      });
-    });
-  </script>
+<script src="arcade.js"></script>
+<script src="social.js"></script>
+<script src="script.js"></script>
+<script src="/phone-auth.js"></script>
 </body>
 </html>
