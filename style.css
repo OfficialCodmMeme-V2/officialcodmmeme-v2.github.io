@@ -1182,13 +1182,31 @@ input:focus, textarea:focus, select:focus {
   letter-spacing: 0.04em;
   color: #f8fafc;
   text-shadow: 0 0 12px var(--accent-glow);
-  animation: splashLoadPct 0.75s cubic-bezier(.22, .61, .36, 1) forwards;
+  animation: splashLoadPct 0.78s cubic-bezier(.22, .61, .36, 1) forwards;
+}
+@keyframes splashLoadStep {
+  0% { content: "Loading index.html..."; }
+  30% { content: "Loading style.css..."; }
+  62% { content: "Loading script.js..."; }
+  90%, 100% { content: "Ready — Entering Home..."; }
 }
 #splashScreen h3 {
-  margin: 0;
+  margin: 0 0 8px 0;
   font-size: 13px;
   letter-spacing: .22em;
   color: rgba(248, 250, 252, 0.9);
+}
+#splashScreen::after {
+  content: "Loading index.html...";
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff9aa3;
+  text-shadow: 0 0 10px var(--accent-glow);
+  min-height: 16px;
+  animation: splashLoadStep 0.78s steps(1, end) forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   #splashScreen > div:first-child::before { animation-duration: 2.5s; }
