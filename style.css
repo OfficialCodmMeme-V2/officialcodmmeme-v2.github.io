@@ -1130,11 +1130,69 @@ input:focus, textarea:focus, select:focus {
 #usernameInput { text-align: center; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
 
 /* Splash + toasts */
+@property --load-pct {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+@keyframes splashArcSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes splashLoadPct {
+  0% { --load-pct: 0; }
+  100% { --load-pct: 100; }
+}
 #splashScreen {
   background: radial-gradient(600px 400px at 50% 40%, rgba(255,70,85,.22), transparent 70%), var(--bg-0) !important;
   font-family: var(--font-ui); text-transform: uppercase; letter-spacing: .2em;
 }
-#splashScreen > div:first-child { box-shadow: 0 0 24px var(--accent-glow); }
+#splashScreen > div:first-child {
+  position: relative !important;
+  width: 96px !important;
+  height: 96px !important;
+  border: 5px solid rgba(255, 255, 255, 0.08) !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 50% !important;
+  margin-bottom: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 0 28px var(--accent-glow), inset 0 0 18px rgba(255, 70, 85, 0.14);
+  animation: none !important;
+  box-sizing: border-box !important;
+}
+#splashScreen > div:first-child::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 65deg, rgba(255, 70, 85, 0.28) 180deg, #ff4655 320deg, #ff9aa3 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  animation: splashArcSpin 0.95s linear infinite;
+  pointer-events: none;
+}
+#splashScreen > div:first-child::after {
+  --load-pct: 0;
+  counter-reset: splash-pct var(--load-pct);
+  content: counter(splash-pct) "%";
+  font-family: var(--font-mono, monospace);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  text-shadow: 0 0 12px var(--accent-glow);
+  animation: splashLoadPct 0.75s cubic-bezier(.22, .61, .36, 1) forwards;
+}
+#splashScreen h3 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: .22em;
+  color: rgba(248, 250, 252, 0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  #splashScreen > div:first-child::before { animation-duration: 2.5s; }
+}
 #welcome-toast, #callCanceledToast {
   border-radius: 0 !important; border-left: 4px solid #fff !important; text-transform: uppercase; letter-spacing: .06em;
   box-shadow: var(--shadow-2), var(--glow) !important; font-family: var(--font-ui);
@@ -2269,16 +2327,4 @@ button:not(.net-banner-btn):not(.chat-badge), .nav-btn, input:not([type="checkbo
     color: #e9d5ff !important;
     border: 1px solid #a855f7 !important;
     box-shadow: none !important;
-}
-
-/* =====================================================================
-   CALL PANEL BUTTON CLIPPING FIX
-   ===================================================================== */
-#videoCallPanel .call-controls button {
-    font-size: 11px;
-    white-space: normal;
-    word-break: break-word;
-    padding: 8px 4px;
-    line-height: 1.2;
-    text-align: center;
 }
